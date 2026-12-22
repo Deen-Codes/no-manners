@@ -174,8 +174,8 @@ function makeFace(F) {
     add('grin', b => { b.add(t, D, w * 1.1, 0.13, 0.04, 0, -0.01, 0); if (!F.px) b.add('sq', '#fff', w * 0.92, 0.045, 0.05, 0, 0.025, 0).add('sph', '#ff6f91', w * 0.5, 0.05, 0.05, 0, -0.045, 0.002); });
   }
   f.set = (mood, t, dt, gx = 0, gy = 0) => { // glance is roughly -1 to 1 each way
-    const m = MOODS[mood] || MOODS.idle, k = 1 - Math.exp(-dt * 16), v = f.v; for (let i = 0; i < 4; i++) v[i] += (m[i] - v[i]) * k; const bl = (t * 0.31 + f.seed) % 1, open = bl < 0.035 || (bl > 0.05 && bl < 0.07 && f.seed > 5) ? 0.08 : v[0];
-    if (f.eyes) f.eyes.scale.y = open; if (f.pup) for (const m of f.pup) { m.scale.set(F.side ? 1 : v[1], Math.min(v[1], open), F.side ? v[1] : 1); m.position.y = F.eye[0] + gy * 0.02; if (F.side) m.position.z = F.eye[1] + 0.02 + gx * 0.03; else m.position.x = m.userData.k * F.eye[2] + gx * 0.024; }
+    const m = MOODS[mood] || MOODS.idle, k = 1 - Math.exp(-dt * 16), v = f.v; for (let i = 0; i < 4; i++) v[i] += (m[i] - v[i]) * k; const bl = (t * 0.31 + f.seed) % 1, open = bl < 0.035 || (bl > 0.05 && bl < 0.07 && f.seed > 5) ? 0.2 : v[0], shut = open === 0.2 && !F.bead && !F.px;
+    if (f.eyes) f.eyes.scale.y = open; if (f.pup) for (const m of f.pup) { m.scale.set(F.side ? 1 : shut ? 2.1 : v[1], shut ? 0.3 : Math.min(v[1], open), F.side ? v[1] : 1); m.position.y = F.eye[0] + gy * 0.02; if (F.side) m.position.z = F.eye[1] + 0.02 + gx * 0.03; else m.position.x = m.userData.k * F.eye[2] + gx * 0.024; }
     if (f.brows) f.brows.forEach((b, i) => { const s = i ? 1 : -1; b.position.y = F.brow[0] + v[2] + (mood === 'smug' && i ? 0.045 : 0); b.rotation.z = -s * v[3]; });
     const want = m[4] || F.rest || 'smile'; if (f.now !== want) { f.now = want; for (const n in f.mouths) f.mouths[n].visible = n === want; }
   };
