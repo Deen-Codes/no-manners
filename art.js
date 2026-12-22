@@ -216,13 +216,14 @@ const HATS = [
 const HAT_Y = [0.8, 0.9, 0.76, 0.98, 0.8, 0.77, 0.84, 0.78];
 
 function makeRig(ci, skin, gunIdx, line = LINE, hat = 0) {
-  const p = {}; for (const k of ['torso', 'head', 'legL', 'legR', 'kneeL', 'kneeR', 'armL', 'armR']) p[k] = new Bld();
+  const p = {}; for (const k of ['torso', 'head', 'legL', 'legR', 'kneeL', 'kneeR', 'footL', 'footR', 'armL', 'armR']) p[k] = new Bld();
+  for (const k of ['L', 'R']) { const kn = p['knee' + k], put = kn.add; kn.add = function (t, col, w, h, d, x = 0, y = 0, z = 0, ...q) { if (y <= -0.2) p['foot' + k].add(t, col, w, h, d, x, y + 0.26, z, ...q); else put.call(kn, t, col, w, h, d, x, y, z, ...q); return kn; }; } // shoes hang off an ankle, so they can stay flat
   CREW[ci].make(p, Array.isArray(skin) ? skin : CREW[ci].skins[skin]);
   const root = new T3.Group(), pelvis = new T3.Group(), body = new T3.Group(), aim = new T3.Group(), r = { root, pelvis, body, aim, guns: [], arms() { r.armL.rotation.set(-1.45, 0, -0.62); r.armR.rotation.set(-1.4, 0, 0.2); } };
   for (const k in p) r[k] = p[k].build(MAT, line);
   // pelvis and body both pivot at the hips, so they can twist against each other
   pelvis.position.y = body.position.y = 0.62;
-  r.legL.position.set(0.18, 0, 0); r.legR.position.set(-0.18, 0, 0); r.kneeL.position.y = r.kneeR.position.y = -0.26; r.legL.add(r.kneeL); r.legR.add(r.kneeR);
+  r.legL.position.set(0.18, 0, 0); r.legR.position.set(-0.18, 0, 0); r.kneeL.position.y = r.kneeR.position.y = -0.26; r.legL.add(r.kneeL); r.legR.add(r.kneeR); r.footL.position.y = r.footR.position.y = -0.26; r.kneeL.add(r.footL); r.kneeR.add(r.footR);
   r.head.position.y = 0.68; aim.position.y = 0.52;
   r.armL.position.set(0.4, 0, 0); r.armR.position.set(-0.4, 0, 0); r.arms();
   r.face = makeFace(CREW[ci].face); r.head.add(r.face.g);

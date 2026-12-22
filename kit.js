@@ -21,7 +21,7 @@ Object.assign(GameMap.prototype, {
       }
       wall(from, half, y, top);
     }
-    this.deco('box', o.floor || '#fff', w - 0.62, 0.05, d - 0.62, x, 0.035, z, null, 0);
+    this.deco('box', o.floor || '#fff', w - 0.62, 0.05, d - 0.62, x, 0.0, z, null, 0);
     // stairs along one wall, each cutting a hole in the ceiling above it
     const STEP = 0.7, SW = 2, ups = (o.up || []).map(([f, side, dir]) => ({ f, k: (side === 'e' ? 1 : -1) * s, dir: dir * s }));
     for (const u of ups) { const sx = x + u.k * (w / 2 - WALL - SW / 2), z0 = z - u.dir * (d / 2 - WALL - 1.25); u.sx = sx; u.a = z0 + u.dir * STEP * 0.9; u.b = z0 + u.dir * STEP * 7; for (let i = 0; i < 7; i++) this.box(sx, u.f * FLOOR, z0 + u.dir * (i + 0.5) * STEP, SW, 0.5 * (i + 1), STEP, i % 2 ? (o.floor || '#fff') : trim); }
