@@ -21,6 +21,8 @@ const SHAPES = (() => {
 const GRAD = (() => { const t = new T3.DataTexture(new Uint8Array([120, 195, 255]), 3, 1, T3.RedFormat); t.minFilter = t.magFilter = T3.NearestFilter; t.needsUpdate = true; return t; })();
 const MAT = new T3.MeshToonMaterial({ vertexColors: true, gradientMap: GRAD });
 const LINE = new T3.MeshBasicMaterial({ color: INK, side: T3.BackSide });
+LINE.onBeforeCompile = o => { o.fragmentShader = o.fragmentShader.replace('void main() {', 'void main() { if (1.0 / gl_FragCoord.w < 0.75) discard;'); }; // never let an outline cover the lens
+const LINE_VM = new T3.MeshBasicMaterial({ color: INK, side: T3.BackSide, fog: false });
 const LINE_ENEMY = new T3.MeshBasicMaterial({ color: '#ff2414', side: T3.BackSide, fog: false });
 const LINE_GOLD = new T3.MeshBasicMaterial({ color: '#ffe100', side: T3.BackSide, fog: false });
 

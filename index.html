@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>No Manners</title>
-<meta name="claude:search" content="No Manners is a playable landscape arcade shooter in the browser. Pick one of eight loud cartoon characters, a toy-like gun and one of six modes, then drop in to a random map from ten, against bots or with friends in a party. Cel-shaded third-person 3D with thumb controls, slides, abilities, faces that react, a kill cam, a play-of-the-match replay, a squad lobby, quick chat, music, and hats, dances and colours to customise. Similar in spirit to console arena shooters.">
+<meta name="claude:search" content="No Manners is a playable landscape arcade shooter in the browser. Pick one of eight loud cartoon characters, a toy-like gun and one of six modes, then drop in to a random map from ten, against bots or with friends in a party. Maps have walk-in buildings with doors, stairs, upper floors, roofs and bridges. Cel-shaded 3D, third or first person, with thumb controls, slides, abilities, faces that react, a kill cam, a play-of-the-match replay, a squad lobby, quick chat, music, and hats, dances and colours to customise. Similar in spirit to console arena shooters.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="No Manners"><meta name="theme-color" content="#ff7a1a">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="description" content="Loud arcade team shooter. Eight characters, no manners. Free, no download."><link rel="canonical" href="https://deen-codes.github.io/no-manners/">
@@ -59,7 +59,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acid);outline-o
 .info>*{flex:none}.info h2{font-size:calc(23px*var(--f))}.info p{color:#e4ddd8}.info b{color:var(--acid)}
 .bars{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 12px;font-size:calc(14px*var(--f))}
 .bars i{height:8px;border-radius:9px;background:#443b36;overflow:hidden}.bars i::after{content:"";display:block;height:100%;width:var(--v);background:var(--acid)}
-.slide{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;margin:0 -14px;padding:3px 14px;flex:none}.slide::-webkit-scrollbar{display:none}.slide button{flex:none}
+.slide{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:3px 14px;flex:none}.slide::-webkit-scrollbar{display:none}.slide button{flex:none}.slide,.slide *,.scr,.scr *{pointer-events:auto;touch-action:none}.slide{-webkit-mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 26px),transparent);mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 26px),transparent)}
 .chips button{height:40px;padding:0 12px;border-radius:12px;background:#352d29;color:#fff;font-weight:700;font-size:calc(14px*var(--f));white-space:nowrap}.chips button[aria-pressed=true]{background:#fff;color:var(--ink)}.chips .off{opacity:.45}
 .sw button{width:42px;height:42px;border-radius:50%;border:4px solid #4a413b}.sw button[aria-pressed=true]{border-color:#fff}
 #note{font-size:calc(14px*var(--f));color:#cfc7c1}
@@ -89,6 +89,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acid);outline-o
 #mini{position:absolute;left:calc(var(--l) + 10px);top:calc(max(var(--ct),var(--t)) + 8px);width:62px;height:80px;border-radius:10px;background:rgba(23,18,15,.5)}
 .sayB{position:absolute;left:calc(var(--l) + 80px);top:calc(max(var(--ct),var(--t)) + 8px);width:42px;height:42px;border-radius:13px;background:rgba(23,18,15,.5);display:grid;place-items:center}
 .sayB svg{width:23px;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#bV{left:calc(var(--l) + 128px)}#bV[aria-pressed=true]{background:#fff}#bV[aria-pressed=true] svg{stroke:var(--ink)}
 #bD{background:var(--acid);top:calc(max(var(--ct),var(--t)) + 55px)}#bD svg{stroke:var(--ink)}
 #feed{position:absolute;right:calc(var(--r) + 10px);top:calc(max(var(--ct),var(--t)) + 8px);display:grid;gap:4px;justify-items:end;font-size:calc(13px*var(--f))}
 #feed div{background:rgba(23,18,15,.62);padding:2px 9px;border-radius:8px;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -133,6 +134,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acid);outline-o
  <canvas id="mini" width="156" height="200"></canvas>
  <div class="board big"><button id="pauseB" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 22 22" fill="#fff"><rect x="3" y="2" width="6" height="18" rx="2"/><rect x="13" y="2" width="6" height="18" rx="2"/></svg></button><span id="sA">0</span><span id="sT">3:00</span><span id="sB">0</span></div>
  <button class="sayB" id="bC" aria-label="Quick chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg></button>
+ <button class="sayB" id="bV" aria-label="First person view"><svg viewBox="0 0 24 24"><path d="M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
  <button class="sayB" id="bD" aria-label="Dance" hidden><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2.2"/><path d="M5 6l5 3 5 0 4-4M11 9l-1 6 4 2-1 5M10 15l-4 5"/></svg></button>
  <div id="feed"></div>
  <div id="shout" class="big cut" aria-live="polite"></div>
@@ -147,7 +149,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acid);outline-o
   <button id="bL" aria-label="Slide"><svg viewBox="0 0 24 24"><path d="M3 19h18M4 15l7-2 4-7M15 6l5 9"/></svg></button>
   <button id="bJ" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="m5 13 7-7 7 7M5 20l7-7 7 7"/></svg></button>
  </div>
- <div id="keys">WASD move, mouse aim, Space jump, C slide<br>E ability, B dance, T chat, Q swap, R reload, Esc pause</div>
+ <div id="keys">WASD move, mouse aim, Space jump, C slide<br>E ability, B dance, T chat, Q swap, R reload, V view, Esc pause</div>
  <div id="says" hidden></div>
  <div id="kc" hidden><b id="kcT"></b></div>
  <section id="dead" hidden><h2 id="deadT"></h2><p id="deadS"></p><div class="chips" id="deadG"></div></section>
@@ -160,7 +162,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acid);outline-o
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;height:37px;font-weight:700;font-size:calc(15px*var(--f))}
 .row input[type=range]{width:50%;height:40px;accent-color:var(--ink)}
-#pause .row input{height:34px}.tog{width:56px;height:32px;border-radius:20px;background:#cfc7c1;position:relative;flex:none}.tog::after{content:"";position:absolute;width:24px;height:24px;left:4px;top:4px;border-radius:50%;background:#fff;transition:left .12s}.tog[aria-checked=true]{background:var(--us)}.tog[aria-checked=true]::after{left:28px}
+#pause .row{height:34px}#pause .row input{height:32px}.tog{width:56px;height:32px;border-radius:20px;background:#cfc7c1;position:relative;flex:none}.tog::after{content:"";position:absolute;width:24px;height:24px;left:4px;top:4px;border-radius:50%;background:#fff;transition:left .12s}.tog[aria-checked=true]{background:var(--us)}.tog[aria-checked=true]::after{left:28px}
 .card .dark{background:var(--ink);color:#fff}.card .alt{background:#eee7e2}
 table{border-collapse:collapse;width:100%;font-weight:700;font-size:calc(14px*var(--f))}td,th{padding:0 6px;height:25px;text-align:left;white-space:nowrap}td+td,th+th{text-align:right}th{font-size:calc(13px*var(--f));color:#6d625b}tr.me{background:var(--acid)}
 td i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
@@ -168,7 +170,7 @@ td button{height:23px;padding:0 9px;border-radius:7px;background:var(--us);color
 #endP{display:grid;gap:6px;font-weight:700;font-size:calc(14px*var(--f))}
 .who{display:flex;align-items:center;gap:8px;height:42px;font-weight:700;border-bottom:1px solid #eee7e2}.who span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who small{color:#6d625b;font-weight:500}.who i{width:10px;height:10px;border-radius:50%;background:#cfc7c1;flex:none}.who i.o{background:#22a85a}.who button{height:34px;border-radius:10px;padding:0 11px;background:#eee7e2;font-weight:700;font-size:calc(14px*var(--f));flex:none}.who button.b{background:var(--us);color:#fff}
 #code{width:112px;height:40px;border:2px solid #cfc7c1;border-radius:11px;font:700 calc(17px*var(--f)) "Familjen Grotesk",sans-serif;text-align:center;text-transform:uppercase;user-select:text;-webkit-user-select:text;background:#fff;color:var(--ink)}
-.scr{overflow-y:auto;touch-action:pan-y}
+.scr{overflow-y:auto}
 #toast{position:absolute;top:calc(var(--t) + 52px);left:50%;transform:translateX(-50%);background:#fff;color:var(--ink);border-radius:15px;padding:8px 8px 8px 15px;display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap}#toast button{height:36px;border-radius:11px;padding:0 13px;background:var(--us);color:#fff}#toast button+button{background:#eee7e2;color:var(--ink)}
 #rep{color:#fff}#rep::before,#rep::after{content:"";position:absolute;left:0;right:0;height:30px;background:var(--ink)}#rep::before{top:0}#rep::after{bottom:0}#rep em{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff}#rep b{position:absolute;left:calc(var(--l) + 18px);bottom:calc(var(--b) + 40px);font:400 calc(28px*var(--f))/1.05 "Dela Gothic One","Arial Black",sans-serif;text-align:left}#rep small{display:block;font:700 calc(16px*var(--f))/1.4 "Familjen Grotesk",sans-serif}#rep span{position:absolute;right:calc(var(--r) + 16px);bottom:calc(var(--b) + 40px);background:var(--ink);border-radius:99px;padding:9px 18px;font-weight:700}
 #open .sheet{display:flex;justify-content:center;gap:10px;text-align:center}#open h2{font-size:calc(27px*var(--f))}#open p{color:#e4ddd8}
@@ -180,6 +182,7 @@ td button{height:23px;padding:0 9px;border-radius:7px;background:var(--us);color
 <section id="end" class="over" hidden><div class="card cols"><div style="display:grid;gap:9px;align-content:center"><h2 id="endT"></h2><p id="endS"></p><div id="endP"></div><button class="go big" id="box">Open your drip box</button><div class="two"><button class="go big dark" id="again" style="font-size:calc(16px*var(--f))">Run it back</button><button class="alt" id="toMenu" style="height:48px">Menu</button></div></div><table id="endB" style="align-self:center"></table></div></section>
 <section id="pause" class="over" hidden><div class="card"><h2>Settings</h2><div class="cols">
  <div class="row"><label for="sens">Look speed</label><input id="sens" type="range" min="0.4" max="2" step="0.05"></div>
+ <div class="row"><span>View</span><button class="alt" id="viewB" style="height:34px;min-width:128px"></button></div>
  <div class="row"><span>Bots</span><button class="alt" id="bots" style="height:34px;min-width:128px"></button></div>
  <div class="row"><label for="size">Button size</label><input id="size" type="range" min="0.75" max="1.2" step="0.05"></div>
  <div class="row"><span>Auto-fire on target</span><button class="tog" role="switch" id="tAuto" aria-label="Auto-fire on target"></button></div>
@@ -202,6 +205,7 @@ td button{height:23px;padding:0 9px;border-radius:7px;background:var(--us);color
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="art.js"></script>
 <script src="maps.js"></script>
+<script src="kit.js"></script>
 <script src="maps2.js"></script>
 <script src="sound.js"></script>
 <script src="net.js"></script>

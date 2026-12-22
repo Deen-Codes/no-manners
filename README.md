@@ -12,7 +12,8 @@ Play: https://deen-codes.github.io/no-manners/
 | --- | --- |
 | `index.html` | Screens and layout |
 | `art.js` | Characters, guns and hats, all built from code |
-| `maps.js` | The map kit and maps 1 to 3 |
+| `maps.js` | Map base class and maps 1 to 3 |
+| `kit.js` | Buildings, doors, bridges and multi-floor route-finding |
 | `maps2.js` | Maps 4 to 10 |
 | `sound.js` | Sound effects and music, generated live |
 | `net.js` | Phone-to-phone online play over WebRTC |
