@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>No Manners</title>
+<meta name="claude:search" content="No Manners is a playable landscape arcade team shooter in the browser. Pick one of six loud cartoon characters, a toy-like gun, a map and a mode, then drop in against bots or with friends in a party. Cel-shaded third-person 3D with thumb controls, slides, abilities, a play-of-the-match replay, a squad lobby, a friends list, quick chat, six music tracks, and hats, dances and colours to customise. Similar in spirit to console arena shooters.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="No Manners"><meta name="theme-color" content="#ff7a1a">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="description" content="Loud arcade team shooter. Six characters, no manners. Free, no download."><link rel="canonical" href="https://deen-codes.github.io/no-manners/">
+<meta property="og:title" content="No Manners"><meta property="og:description" content="Loud arcade team shooter. Six characters, no manners. Free, no download."><meta property="og:type" content="website"><meta property="og:url" content="https://deen-codes.github.io/no-manners/"><meta property="og:image" content="https://deen-codes.github.io/no-manners/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Familjen+Grotesk:wght@500;700&display=swap">
+<style>
+/* The interface is drawn at one design height (320) and scaled to fit any screen, so nothing reflows or collides.
+   --l --r --t --b keep clear of notches. --f cancels out any text enlargement the phone or host app applies. */
+:root{--ink:#17120f;--acid:#e6ff3f;--us:#1f7bff;--them:#ff3b2f;--field:#ff7a1a;--l:0px;--r:0px;--t:0px;--b:0px;--ct:0px;--z:1;--f:1;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:none;text-size-adjust:none}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--field);color:var(--ink);font:500 calc(15px*var(--f))/1.35 "Familjen Grotesk",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+h1,h2,.big{font-family:"Dela Gothic One","Arial Black",sans-serif;font-weight:400;line-height:1;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acid);outline-offset:2px}
+[hidden]{display:none!important}
+#app{position:fixed;overflow:hidden;background:var(--field)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ui{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+#ui button,#ui input,#ui .on,#ui .scr{pointer-events:auto}
+.cut{text-shadow:0 3px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink)}
+.go{height:48px;border-radius:15px;background:var(--acid);color:var(--ink);font-size:calc(18px*var(--f));padding:0 16px}.go:active{transform:translateY(2px)}
+.alt{height:44px;border-radius:13px;font-weight:700;padding:0 14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><canvas id="c"></canvas><div id="ui">
+
+<style>
+#menu,#open,#hud,.over,#rep{position:absolute;inset:0}
+#menu{color:#fff}
+.bar1{position:absolute;left:calc(var(--l) + 12px);right:calc(var(--r) + 12px);top:calc(var(--t) + 9px);display:flex;align-items:center;gap:8px;height:38px}
+.bar1 h1{font-size:calc(23px*var(--f));white-space:nowrap;margin-right:6px}.bar1 .sp{flex:1}
+.pill{background:var(--ink);color:#fff;border-radius:99px;padding:0 13px;height:38px;font-weight:700;font-size:calc(14px*var(--f));display:flex;align-items:center;gap:8px;white-space:nowrap;flex:none}
+.pill .bar{width:52px}.lime{background:var(--acid);color:var(--ink)}
+.bar{display:block;height:7px;border-radius:7px;background:#4a413b;overflow:hidden}.bar i{display:block;height:100%;background:var(--acid);width:0;border-radius:7px}
+#dock{position:absolute;left:calc(var(--l) + 12px);right:calc(var(--r) + 12px);bottom:calc(var(--b) + 9px);display:flex;align-items:stretch;gap:7px;height:48px}
+#dock button{background:var(--ink);border-radius:15px;font-weight:700;font-size:calc(15px*var(--f));padding:0 16px;white-space:nowrap}#dock .sp{flex:1}
+#dock #matchB{text-align:left;line-height:1.2;font-size:calc(14px*var(--f));padding:0 14px}#matchB small{display:block;font-size:calc(13px*var(--f));font-weight:500;color:#cfc7c1}
+#dock .go{background:var(--acid);font-family:"Dela Gothic One","Arial Black",sans-serif;font-weight:400;font-size:calc(20px*var(--f));padding:0 24px}
+.slot{position:absolute;left:0;top:0;width:112px;text-align:center;font-weight:700;font-size:calc(13px*var(--f));color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inv{position:absolute;left:0;top:0;width:86px;height:70px;border-radius:18px;border:2.5px dashed rgba(255,255,255,.75);color:#fff;font-weight:700;font-size:calc(14px*var(--f));display:grid;place-content:center;justify-items:center;gap:2px}.inv svg{width:24px}
+.nav{position:absolute;top:50%;width:48px;height:60px;margin-top:-30px;display:grid;place-items:center;color:#fff}
+.nav svg{width:30px;filter:drop-shadow(0 3px 0 var(--ink))}
+.sheet{position:absolute;right:calc(var(--r) + 10px);top:calc(var(--t) + 9px);bottom:calc(var(--b) + 9px);width:378px;background:var(--ink);color:#fff;border-radius:22px;padding:10px 14px 12px;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex:none}
+.tabs button{height:38px;border-radius:12px;font-weight:700;font-size:calc(15px*var(--f));color:#cfc7c1}.tabs button[aria-selected=true]{background:#fff;color:var(--ink)}
+.info{flex:1;min-height:0;display:flex;flex-direction:column;gap:9px;overflow:hidden}.info::before,.info::after{content:"";flex:1;margin-bottom:-9px}.info::after{margin:-9px 0 0}
+.info>*{flex:none}.info h2{font-size:calc(23px*var(--f))}.info p{color:#e4ddd8}.info b{color:var(--acid)}
+.bars{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 12px;font-size:calc(14px*var(--f))}
+.bars i{height:8px;border-radius:9px;background:#443b36;overflow:hidden}.bars i::after{content:"";display:block;height:100%;width:var(--v);background:var(--acid)}
+.slide{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;margin:0 -14px;padding:3px 14px;flex:none}.slide::-webkit-scrollbar{display:none}.slide button{flex:none}
+.chips button{height:40px;padding:0 12px;border-radius:12px;background:#352d29;color:#fff;font-weight:700;font-size:calc(14px*var(--f));white-space:nowrap}.chips button[aria-pressed=true]{background:#fff;color:var(--ink)}.chips .off{opacity:.45}
+.sw button{width:42px;height:42px;border-radius:50%;border:4px solid #4a413b}.sw button[aria-pressed=true]{border-color:#fff}
+#note{font-size:calc(14px*var(--f));color:#cfc7c1}
+.two{display:flex;gap:8px;flex:none}.two .go{flex:1}
+</style>
+<main id="menu" hidden>
+ <div id="lobby">
+  <div id="slots"></div>
+  <div class="bar1"><h1 class="cut">No Manners</h1><div class="pill"><span id="clout"></span><i class="bar"><i id="cloutB"></i></i></div><button class="pill lime" id="boxB" hidden></button><i class="sp"></i><button class="pill" id="socB">Friends<span id="socN"></span></button><button class="pill" id="setB" aria-label="Settings"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg></button></div>
+  <div id="dock"><button data-t="crew">Crew</button><button data-t="style">Style</button><button data-t="gun">Gun</button><i class="sp"></i><button data-t="map" id="matchB"></button><button id="play" class="go">Drop in</button></div>
+ </div>
+ <div id="panel" hidden>
+  <button class="nav" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4 8 12l8 8"/></svg></button>
+  <button class="nav" id="next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="m8 4 8 8-8 8"/></svg></button>
+  <section class="sheet"><div class="tabs" role="tablist"><button role="tab" data-t="crew">Crew</button><button role="tab" data-t="style">Style</button><button role="tab" data-t="gun">Gun</button><button role="tab" data-t="map">Match</button></div>
+   <div class="info" id="info"></div><button id="doneB" class="go big" style="flex:none;height:44px">Done</button></section>
+ </div>
+</main>
+
+<style>
+#hud{color:#fff;font-weight:700}
+.board{position:absolute;top:calc(var(--t) + 10px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;font-size:calc(18px*var(--f))}
+.board span{min-width:44px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--us)}
+.board #sT{background:var(--ink);font:700 calc(15px*var(--f)) "Familjen Grotesk",sans-serif;font-variant-numeric:tabular-nums;min-width:52px;box-shadow:inset 0 -4px 0 var(--h,transparent)}
+.board #sB{background:var(--them)}
+#pauseB{width:44px;height:36px;border-radius:10px;background:rgba(23,18,15,.6);display:grid;place-items:center}
+#mini{position:absolute;left:calc(var(--l) + 10px);top:calc(max(var(--ct),var(--t)) + 8px);width:62px;height:80px;border-radius:10px;background:rgba(23,18,15,.5)}
+.sayB{position:absolute;left:calc(var(--l) + 80px);top:calc(max(var(--ct),var(--t)) + 8px);width:42px;height:42px;border-radius:13px;background:rgba(23,18,15,.5);display:grid;place-items:center}
+.sayB svg{width:23px;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#bD{background:var(--acid);top:calc(max(var(--ct),var(--t)) + 55px)}#bD svg{stroke:var(--ink)}
+#feed{position:absolute;right:calc(var(--r) + 10px);top:calc(max(var(--ct),var(--t)) + 8px);display:grid;gap:4px;justify-items:end;font-size:calc(13px*var(--f))}
+#feed div{background:rgba(23,18,15,.62);padding:2px 9px;border-radius:8px;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#feed .u{color:#8fc0ff}#feed .t{color:#ff9d95}
+#x{position:absolute;left:50%;top:50%;width:32px;height:32px;margin:-16px}#x path{stroke:#fff;stroke-width:3;stroke-linecap:round;fill:none}#x.on path{stroke:var(--them)}
+#hm{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;opacity:0}#hm path{stroke:#fff;stroke-width:4;stroke-linecap:round}#hm.h path{stroke:var(--acid)}
+#dir{position:absolute;left:50%;top:50%;width:180px;height:180px;margin:-90px;opacity:0}
+#shout{transform-origin:50% 0;position:absolute;top:max(calc(var(--ct) + 2px),calc(var(--t) + 58px));left:50%;transform:translateX(-50%);width:330px;text-align:center;font-size:calc(25px*var(--f));opacity:0}
+#shout small{display:block;font:700 calc(14px*var(--f))/1.35 "Familjen Grotesk",sans-serif;margin-top:2px;text-shadow:0 1px 2px #000}
+.num{position:absolute;left:0;top:0;font-size:calc(18px*var(--f));opacity:0}
+.bub{position:absolute;left:0;top:0;background:#fff;color:var(--ink);border-radius:12px;padding:4px 10px;font-size:calc(14px*var(--f));white-space:nowrap}
+#hurt{position:absolute;inset:0;box-shadow:inset 0 0 80px 18px var(--them);opacity:0}
+.life{position:absolute;left:50%;bottom:calc(var(--b) + 10px);transform:translateX(-50%);width:230px;display:flex;align-items:center;gap:10px}
+.hp{flex:1;height:14px;border-radius:9px;background:var(--ink);padding:3px;position:relative;overflow:hidden}.hp i{display:block;height:100%;border-radius:6px;background:#fff;width:100%}.hp i+i{position:absolute;inset:3px auto 3px 3px;height:auto;background:var(--acid);width:0}
+#ammo{min-width:74px;height:40px;font-size:calc(20px*var(--f));text-align:left}#ammo small{font:700 calc(13px*var(--f)) "Familjen Grotesk",sans-serif}
+#tip{position:absolute;left:50%;bottom:calc(var(--b) + 58px);transform:translateX(-50%);background:#fff;color:var(--ink);border-radius:12px;padding:7px 13px;font-size:calc(15px*var(--f));white-space:nowrap}
+#stick{position:absolute;width:112px;height:112px;border-radius:50%;border:3px solid rgba(255,255,255,.45);background:rgba(23,18,15,.16);left:calc(var(--l) + 26px);bottom:calc(var(--b) + 16px)}
+#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(255,255,255,.88)}
+.pad{position:absolute;right:calc(var(--r) + 10px);bottom:calc(var(--b) + 8px);width:222px;height:196px;transform:scale(var(--z));transform-origin:100% 100%}
+.pad button{position:absolute;border-radius:50%;background:rgba(23,18,15,.42);border:2.5px solid rgba(255,255,255,.55);display:grid;place-items:center;width:50px;height:50px;touch-action:none}
+.pad button:active,.pad .on{background:#fff;color:var(--ink)}
+.pad svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#bF{width:78px;height:78px;right:14px;bottom:62px;background:rgba(255,59,47,.9);border-color:#fff}#bF svg{width:38px;height:38px}
+#bJ{right:10px;bottom:4px}#bL{right:68px;bottom:4px}#bA{right:102px;bottom:62px}#bE{right:92px;bottom:120px;width:58px;height:58px}#bS{right:28px;bottom:146px}
+#bE{background:conic-gradient(var(--acid) var(--k,360deg),rgba(23,18,15,.5) 0)}#bE.rdy{color:var(--ink)}
+.desk .pad,.desk #stick{display:none}#keys{position:absolute;right:calc(var(--r) + 14px);bottom:calc(var(--b) + 48px);text-align:right;font-size:calc(13px*var(--f));display:none;text-shadow:0 1px 3px #000}.desk #keys{display:block}
+#dead{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 10px);background:var(--ink);border-radius:20px;padding:12px 16px;display:grid;gap:8px;justify-items:center;text-align:center;width:560px}
+#dead h2{font-size:calc(19px*var(--f))}#dead .chips{display:flex;gap:6px;justify-content:center}
+.out .life,.out .pad,.out #stick,.out #tip,.out #x,.out .sayB,.out #keys{display:none}
+#kc{position:absolute;inset:0;pointer-events:none}#kc::before,#kc::after{content:"";position:absolute;left:0;right:0;height:34px;background:var(--ink)}#kc::before{top:0}#kc::after{bottom:0}#kc b{position:absolute;z-index:1;left:0;right:0;top:calc(var(--t) + 8px);text-align:center;font-size:calc(16px*var(--f))}
+.kcon #dead h2,.kcon #dead p{display:none}.kcon #dead{padding:0;background:none;bottom:calc(var(--b) + 40px)}
+.kcon .board,.kcon #mini,.kcon #feed,.kcon #shout,.kcon .sayB,.kcon #hurt{visibility:hidden}
+#says{position:absolute;left:calc(var(--l) + 80px);top:calc(max(var(--ct),calc(var(--t) + 50px)) + 8px);background:var(--ink);border-radius:16px;padding:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:434px}
+#says button{height:40px;border-radius:11px;background:#352d29;font-size:calc(14px*var(--f))}
+</style>
+<section id="hud" hidden>
+ <div id="hurt"></div>
+ <svg id="dir" viewBox="0 0 190 190"><path d="M70 14a85 85 0 0 1 50 0" stroke="#ff3b2f" stroke-width="10" stroke-linecap="round" fill="none"/></svg>
+ <svg id="x" viewBox="0 0 34 34"><path d="M17 3v7M17 24v7M3 17h7M24 17h7M17 17h.01"/></svg>
+ <svg id="hm" viewBox="0 0 40 40"><path d="m8 8 7 7M32 8l-7 7M8 32l7-7M32 32l-7-7"/></svg>
+ <div id="nums"></div>
+ <canvas id="mini" width="156" height="200"></canvas>
+ <div class="board big"><button id="pauseB" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 22 22" fill="#fff"><rect x="3" y="2" width="6" height="18" rx="2"/><rect x="13" y="2" width="6" height="18" rx="2"/></svg></button><span id="sA">0</span><span id="sT">3:00</span><span id="sB">0</span></div>
+ <button class="sayB" id="bC" aria-label="Quick chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg></button>
+ <button class="sayB" id="bD" aria-label="Dance" hidden><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2.2"/><path d="M5 6l5 3 5 0 4-4M11 9l-1 6 4 2-1 5M10 15l-4 5"/></svg></button>
+ <div id="feed"></div>
+ <div id="shout" class="big cut" aria-live="polite"></div>
+ <div id="tip" hidden></div>
+ <div class="life"><div class="hp"><i id="hpI"></i><i id="shI"></i></div><button id="ammo" class="big cut" aria-label="Reload"></button></div>
+ <div id="stick"><i></i></div>
+ <div class="pad">
+  <button id="bS" aria-label="Swap gun"><svg viewBox="0 0 24 24"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg></button>
+  <button id="bE" aria-label="Ability"><svg viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 9-13h-7z"/></svg></button>
+  <button id="bA" aria-label="Aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+  <button id="bF" aria-label="Fire"><svg viewBox="0 0 24 24"><path d="M9 21V9c0-4 3-6 3-6s3 2 3 6v12zM9 16h6"/></svg></button>
+  <button id="bL" aria-label="Slide"><svg viewBox="0 0 24 24"><path d="M3 19h18M4 15l7-2 4-7M15 6l5 9"/></svg></button>
+  <button id="bJ" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="m5 13 7-7 7 7M5 20l7-7 7 7"/></svg></button>
+ </div>
+ <div id="keys">WASD move, mouse aim, Space jump, C slide<br>E ability, B dance, T chat, Q swap, R reload, Esc pause</div>
+ <div id="says" hidden></div>
+ <div id="kc" hidden><b id="kcT"></b></div>
+ <section id="dead" hidden><h2 id="deadT"></h2><p id="deadS"></p><div class="chips" id="deadG"></div></section>
+</section>
+
+<style>
+.over{background:rgba(23,18,15,.72);display:grid;place-items:center;padding:calc(max(var(--ct),var(--t)) + 6px) calc(var(--r) + 12px) calc(var(--b) + 8px) calc(var(--l) + 12px)}
+.card{width:100%;max-width:700px;max-height:100%;background:#fff;border-radius:22px;padding:11px 18px;display:grid;gap:9px;overflow-y:auto;touch-action:pan-y}
+.card h2{font-size:calc(25px*var(--f))}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;height:37px;font-weight:700;font-size:calc(15px*var(--f))}
+.row input[type=range]{width:50%;height:40px;accent-color:var(--ink)}
+#pause .row input{height:34px}.tog{width:56px;height:32px;border-radius:20px;background:#cfc7c1;position:relative;flex:none}.tog::after{content:"";position:absolute;width:24px;height:24px;left:4px;top:4px;border-radius:50%;background:#fff;transition:left .12s}.tog[aria-checked=true]{background:var(--us)}.tog[aria-checked=true]::after{left:28px}
+.card .dark{background:var(--ink);color:#fff}.card .alt{background:#eee7e2}
+table{border-collapse:collapse;width:100%;font-weight:700;font-size:calc(14px*var(--f))}td,th{padding:0 6px;height:25px;text-align:left;white-space:nowrap}td+td,th+th{text-align:right}th{font-size:calc(13px*var(--f));color:#6d625b}tr.me{background:var(--acid)}
+td i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+td button{height:23px;padding:0 9px;border-radius:7px;background:var(--us);color:#fff;font-size:calc(13px*var(--f));margin-left:8px}
+#endP{display:grid;gap:6px;font-weight:700;font-size:calc(14px*var(--f))}
+.who{display:flex;align-items:center;gap:8px;height:42px;font-weight:700;border-bottom:1px solid #eee7e2}.who span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who small{color:#6d625b;font-weight:500}.who i{width:10px;height:10px;border-radius:50%;background:#cfc7c1;flex:none}.who i.o{background:#22a85a}.who button{height:34px;border-radius:10px;padding:0 11px;background:#eee7e2;font-weight:700;font-size:calc(14px*var(--f));flex:none}.who button.b{background:var(--us);color:#fff}
+#code{width:112px;height:40px;border:2px solid #cfc7c1;border-radius:11px;font:700 calc(17px*var(--f)) "Familjen Grotesk",sans-serif;text-align:center;text-transform:uppercase;user-select:text;-webkit-user-select:text;background:#fff;color:var(--ink)}
+.scr{overflow-y:auto;touch-action:pan-y}
+#toast{position:absolute;top:calc(var(--t) + 52px);left:50%;transform:translateX(-50%);background:#fff;color:var(--ink);border-radius:15px;padding:8px 8px 8px 15px;display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap}#toast button{height:36px;border-radius:11px;padding:0 13px;background:var(--us);color:#fff}#toast button+button{background:#eee7e2;color:var(--ink)}
+#rep{color:#fff}#rep::before,#rep::after{content:"";position:absolute;left:0;right:0;height:30px;background:var(--ink)}#rep::before{top:0}#rep::after{bottom:0}#rep em{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff}#rep b{position:absolute;left:calc(var(--l) + 18px);bottom:calc(var(--b) + 40px);font:400 calc(28px*var(--f))/1.05 "Dela Gothic One","Arial Black",sans-serif;text-align:left}#rep small{display:block;font:700 calc(16px*var(--f))/1.4 "Familjen Grotesk",sans-serif}#rep span{position:absolute;right:calc(var(--r) + 16px);bottom:calc(var(--b) + 40px);background:var(--ink);border-radius:99px;padding:9px 18px;font-weight:700}
+#open .sheet{display:flex;justify-content:center;gap:10px;text-align:center}#open h2{font-size:calc(27px*var(--f))}#open p{color:#e4ddd8}
+#turn,#load{position:fixed;inset:0;background:var(--field);color:#fff;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:24px;z-index:9}
+#turn h2,#load h1{font-size:calc(32px*var(--f))}#turn p{font-size:calc(17px*var(--f));max-width:270px}#turn svg{width:92px;animation:tilt 1.8s ease-in-out infinite}@keyframes tilt{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+</style>
+<button id="rep" hidden><b class="cut"><i id="repN" style="font-style:normal"></i><small id="repS"></small></b><span>Tap to skip</span><em></em></button>
+<section id="open" hidden><div class="sheet"><h2 id="openT"></h2><p id="openS"></p><button class="go big" id="wear">Wear it</button><button class="alt" id="keep">Keep it for later</button></div></section>
+<section id="end" class="over" hidden><div class="card cols"><div style="display:grid;gap:9px;align-content:center"><h2 id="endT"></h2><p id="endS"></p><div id="endP"></div><button class="go big" id="box">Open your drip box</button><div class="two"><button class="go big dark" id="again" style="font-size:calc(16px*var(--f))">Run it back</button><button class="alt" id="toMenu" style="height:48px">Menu</button></div></div><table id="endB" style="align-self:center"></table></div></section>
+<section id="pause" class="over" hidden><div class="card"><h2>Settings</h2><div class="cols">
+ <div class="row"><label for="sens">Look speed</label><input id="sens" type="range" min="0.4" max="2" step="0.05"></div>
+ <div class="row"><span>Bots</span><button class="alt" id="bots" style="height:34px;min-width:128px"></button></div>
+ <div class="row"><label for="size">Button size</label><input id="size" type="range" min="0.75" max="1.2" step="0.05"></div>
+ <div class="row"><span>Auto-fire on target</span><button class="tog" role="switch" id="tAuto" aria-label="Auto-fire on target"></button></div>
+ <div class="row"><label for="edge">Edge space</label><input id="edge" type="range" min="0" max="50" step="2"></div>
+ <div class="row"><span>Music</span><button class="alt" id="song" style="height:34px;min-width:128px"></button></div>
+ <div class="row"><label for="vol">Music volume</label><input id="vol" type="range" min="0" max="1" step="0.05"></div>
+ <div class="row"><span>Sound effects</span><button class="tog" role="switch" id="tSfx" aria-label="Sound effects"></button></div></div>
+ <div class="two"><button class="alt" id="quit" style="height:48px">Leave match</button><button class="go big dark" id="resume">Back in</button></div></div></section>
+<section id="social" class="over" hidden><div class="card cols" style="align-content:start">
+ <div style="display:grid;gap:8px;align-content:start"><h2>Friends</h2><div class="who" style="border:0"><span id="myName"></span><button id="reroll">New name</button></div><p id="socS"></p><div id="partyL"></div>
+  <div class="two" id="joinR"><input id="code" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Party code"><button class="alt" id="joinB">Join party</button></div>
+  <div class="two" id="linkR" hidden><button class="alt" id="linkB" style="flex:1;background:var(--acid)">Copy invite link</button></div>
+  <div class="two"><button class="alt" id="partyB" style="flex:1;background:var(--us);color:#fff"></button><button class="alt" id="socX">Done</button></div></div>
+ <div class="scr" id="people" style="max-height:270px"></div></div></section>
+<div id="toast" hidden><span id="toastT"></span><button id="toastY">Join</button><button id="toastN">No</button></div>
+</div></div>
+<div id="turn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 19h2"/></svg><h2>Turn your phone</h2><p>No Manners plays sideways. If nothing happens, switch off rotation lock.</p></div>
+<div id="load"><h1>No Manners</h1><p id="loadT">Getting dressed</p></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="art.js"></script>
+<script src="maps.js"></script>
+<script src="sound.js"></script>
+<script src="net.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
