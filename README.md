@@ -4,7 +4,7 @@ A loud arcade team shooter that runs in the browser. Best on a phone, held sidew
 
 Play: https://deen-codes.github.io/no-manners/
 
-- Six characters, five guns, three maps, four modes
+- Eight characters, five guns, ten maps picked at random, six modes
 - Play against bots, or start a party and send the link to up to seven mates
 - Built with three.js. No build step and no game server: open `index.html` through any web server
 
@@ -12,7 +12,8 @@ Play: https://deen-codes.github.io/no-manners/
 | --- | --- |
 | `index.html` | Screens and layout |
 | `art.js` | Characters, guns and hats, all built from code |
-| `maps.js` | The three maps |
+| `maps.js` | The map kit and maps 1 to 3 |
+| `maps2.js` | Maps 4 to 10 |
 | `sound.js` | Sound effects and music, generated live |
 | `net.js` | Phone-to-phone online play over WebRTC |
 | `game.js` | Match rules, physics, bots, controls and menus |

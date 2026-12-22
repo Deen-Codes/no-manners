@@ -1,9 +1,9 @@
-// The three maps. Every solid thing is an axis-aligned box, so physics, bullets and bot paths all read one list.
+// Maps 1 to 3 and the kit every map is built from. Every solid thing is an axis-aligned box, so physics, bullets and bot paths all read one list.
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T3.CanvasTexture(c); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 4; return t; }
 
 class GameMap {
   constructor(def) {
-    this.def = def; this.hx = def.hx; this.hz = def.hz; this.boxes = []; this.pads = []; this.tick = []; this.group = new T3.Group(); this.b = new Bld(0.035);
+    this.def = def; this.hx = def.hx; this.hz = def.hz; this.boxes = []; this.pads = []; this.tick = []; this.syncs = []; this.belts = []; this.lifts = []; this.teles = []; this.hobs = []; this.group = new T3.Group(); this.b = new Bld(0.035);
     // ground
     const t = canvasTex(1024, Math.round(1024 * def.hz / def.hx), (g, w, h) => def.ground(g, w, h, w / (def.hx * 2)));
     const gm = new T3.Mesh(new T3.PlaneGeometry(def.hx * 2, def.hz * 2), new T3.MeshToonMaterial({ map: t, gradientMap: GRAD }));
@@ -12,7 +12,7 @@ class GameMap {
     const sg = new T3.SphereGeometry(170, 24, 12), sp = sg.attributes.position, cols = [], a = new T3.Color(def.sky[0]), z = new T3.Color(def.sky[1]), c = new T3.Color();
     for (let i = 0; i < sp.count; i++) { const k = Math.max(0, Math.min(1, sp.getY(i) / 100 + 0.05)); c.lerpColors(z, a, k); cols.push(c.r, c.g, c.b); }
     sg.setAttribute('color', new T3.Float32BufferAttribute(cols, 3));
-    this.group.add(new T3.Mesh(sg, new T3.MeshBasicMaterial({ vertexColors: true, side: T3.BackSide, fog: false, depthWrite: false })));
+    this.skyMat = new T3.MeshBasicMaterial({ vertexColors: true, side: T3.BackSide, fog: false, depthWrite: false }); this.group.add(new T3.Mesh(sg, this.skyMat));
     // nobody leaves
     const { hx, hz } = def; for (const [x, z2, w, d] of [[hx + 1, 0, 2, hz * 2 + 4], [-hx - 1, 0, 2, hz * 2 + 4], [0, hz + 1, hx * 2 + 4, 2], [0, -hz - 1, hx * 2 + 4, 2]]) this.solid(x, 0, z2, w, 40, d);
     def.build(this);
@@ -34,6 +34,16 @@ class GameMap {
     this.b.add('box', INK, ry % Math.PI ? 0.1 : w + 0.3, h + 0.3, ry % Math.PI ? w + 0.3 : 0.1, x - Math.sin(ry) * 0.08, y, z - Math.cos(ry) * 0.08, null, 0);
   }
   pad(x, z, vy, vx, vz, col) { this.pads.push({ x, z, vy, vx, vz }); this.deco('cyl', INK, 2.4, 0.14, 2.4, x, 0.07, z); this.deco('cyl', col, 2, 0.24, 2, x, 0.12, z); this.deco('cyl', '#fff', 1.1, 0.3, 1.1, x, 0.13, z, null, 0); }
+  // ---- moving parts. All of them run off the match clock (T), so every phone in an online match sees the same thing at the same time
+  sync(T) { for (const f of this.syncs) f(T); }
+  belt(x0, x1, z0, z1, vx, vz, col = '#2b2f3a', mark = '#ffc21a') { // a floor that carries you
+    const w = x1 - x0, d = z1 - z0, along = vx ? w : d, wide = vx ? d : w, t = canvasTex(128, 128, (g, W, H) => { g.fillStyle = col; g.fillRect(0, 0, W, H); g.strokeStyle = mark; g.lineWidth = 15; g.beginPath(); g.moveTo(22, 92); g.lineTo(64, 44); g.lineTo(106, 92); g.stroke(); });
+    t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(Math.max(1, Math.round(wide / 3)), along / 3); const m = new T3.Mesh(new T3.PlaneGeometry(wide, along), new T3.MeshToonMaterial({ map: t, gradientMap: GRAD })); m.receiveShadow = true; m.rotation.set(-Math.PI / 2, 0, vx ? (vx > 0 ? -1 : 1) * Math.PI / 2 : vz > 0 ? Math.PI : 0); m.position.set((x0 + x1) / 2, 0.05, (z0 + z1) / 2); this.group.add(m);
+    const v = Math.abs(vx || vz); this.syncs.push(T => { t.offset.y = -((T * v / 3) % 1); }); this.belts.push({ x0, x1, z0, z1, vx, vz }); for (const k of [-1, 1]) this.deco('box', '#c9d2dc', vx ? w : 0.16, 0.14, vx ? 0.16 : d, (x0 + x1) / 2 + (vx ? 0 : k * w / 2), 0.07, (z0 + z1) / 2 + (vx ? k * d / 2 : 0));
+  }
+  lift(x, z, r, top, col) { this.lifts.push({ x, z, r, top }); this.deco('cyl', '#17120f', r * 2.2, 0.16, r * 2.2, x, 0.08, z); this.deco('cyl', col, r * 1.9, 0.2, r * 1.9, x, 0.1, z, null, 0); const b = new Bld(0.02); for (let i = 0; i < 4; i++) b.add('sq', '#fff', r * 1.7, 0.06, 0.34, 0, 0, 0, [0.35, i * 0.785, 0]); const f = b.build(); f.position.set(x, 0.3, z); this.group.add(f); this.syncs.push(T => { f.rotation.y = T * 9; }); }
+  prop(fn, line = 0.035) { const b = new Bld(line); fn(b); const g = b.build(); this.group.add(g); return g; }
+  fence(col, trim, h) { const { hx, hz } = this; for (const k of [-1, 1]) { this.deco('box', col, hx * 2 + 1.4, h, 0.6, 0, h / 2, (hz + 0.35) * k); this.deco('box', col, 0.6, h, hz * 2 + 1.4, (hx + 0.35) * k, h / 2, 0); this.deco('box', trim, hx * 2 + 1.6, 0.4, 0.8, 0, h, (hz + 0.35) * k); this.deco('box', trim, 0.8, 0.4, hz * 2 + 1.6, (hx + 0.35) * k, h, 0); } }
   // walkable grid for the bots
   grid() {
     const W = this.gw = Math.round(this.hx * 2), H = this.gh = Math.round(this.hz * 2); this.free = new Uint8Array(W * H);
@@ -46,7 +56,8 @@ class GameMap {
   // Flood out from the start and walk back from whichever reached cell is closest to the goal
   path(x, z, gx, gz) {
     const W = this.gw, n = W * this.gh, prev = this._p || (this._p = new Int32Array(n)), q = this._q || (this._q = new Int32Array(n)); prev.fill(-1);
-    let s = this.cell(x, z), h = 0, t = 0, best = s, bd = 1e9; prev[s] = s; q[t++] = s; const gi = Math.floor(gx + this.hx), gj = Math.floor(gz + this.hz);
+    let s = this.cell(x, z); if (!this.free[s]) { let bs = 1e9; const i0 = s % W, j0 = (s / W) | 0; for (let c = 0; c < n; c++) if (this.free[c]) { const d = (c % W - i0) ** 2 + (((c / W) | 0) - j0) ** 2; if (d < bs) { bs = d; s = c; } } } // off a roof: head for the nearest bit of floor
+    let h = 0, t = 0, best = s, bd = 1e9; prev[s] = s; q[t++] = s; const gi = Math.floor(gx + this.hx), gj = Math.floor(gz + this.hz);
     while (h < t) {
       const c = q[h++], i = c % W, j = (c / W) | 0, d = (i - gi) ** 2 + (j - gj) ** 2; if (d < bd) { bd = d; best = c; if (!d) break; }
       for (let k = 0; k < 8; k++) {
