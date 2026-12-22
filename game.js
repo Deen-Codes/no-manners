@@ -20,7 +20,7 @@ const rankAt = r => 250 * r * (r + 1), rankOf = c => { let r = 0; while (r < RAN
 const lvAt = l => 30 * l * (l - 1), lvOf = x => { let l = 1; while (x >= lvAt(l + 1)) l++; return l; };
 // Style: colours are free, the rest comes out of drip boxes
 const PAL = ['#ff3b2f', '#ff7a1a', '#ffc21a', '#e6ff3f', '#36c26e', '#00a88f', '#38c9ff', '#1f7bff', '#8a5cff', '#ff4fa0', '#ffffff', '#17120f'];
-const DANCES = ['Hip swing', 'Both arms up', 'The robot', 'Spin cycle', 'Dad at a wedding'];
+const DANCES = ['Fist pump', 'Both arms up', 'The robot', 'Spin cycle', 'Dad at a wedding'];
 const EXITS = [{ n: 'Confetti', c: ['#ff3b2f', '#1f7bff', '#ffc21a', '#ff4fa0', '#fff'] }, { n: 'Feathers', c: ['#fff', '#e4e8f0', '#8d97a8'], g: 2.5 }, { n: 'Payday', c: ['#ffd21a', '#ffb400', '#fff3b0'] }, { n: 'Burnt toast', c: ['#b8692a', '#f7d796', '#17120f'] }, { n: 'Slime', c: ['#36c26e', '#e6ff3f', '#1c8a63'] }, { n: 'Heartbreak', c: ['#ff4fa0', '#ff8fbd', '#c4204f'], g: 5 }];
 const STUFF = { hat: HATS, dance: DANCES, exit: EXITS }, nameOf = (k, i) => typeof STUFF[k][i] === 'string' ? STUFF[k][i] : STUFF[k][i].n;
 const look1 = c => { const o = S.style[c] || (S.style[c] = {}); if (!Array.isArray(o.c)) o.c = [...CREW[c].skins[0]]; for (const k of ['hat', 'dance', 'exit']) if (!S.own[k].includes(o[k])) o[k] = 0; return o; };
@@ -456,11 +456,11 @@ function pose(p, r, dt) {
   const turn = dt > 0 ? wrap(p.yaw - A.yaw) / dt : 0; A.yaw = p.yaw; A.tw = ease(A.tw, clamp(turn * 0.06, -0.45, 0.45), e);
   if (p.land) { A.dv += 4.6 * p.land; p.land = 0; } A.dv += (-A.dip * 240 - A.dv * 15) * dt; A.dip += A.dv * dt;
   if (p.ground) { const o = Math.sin(p.phase); p.phase += dt * (sp > 0.4 ? sp / (0.6 * (0.5 + 0.55 * Math.min(1, sp / 6.6))) : 0); if (p === me && state === 'play' && p.slide <= 0 && o * Math.sin(p.phase) < 0) Snd.step(); } const sw = Math.sin(p.phase), cw = Math.cos(p.phase), run = A.run, idle = 1 - run, br = Math.sin(now * 2.3 + p.i) * idle;
-  const d = clamp(A.dip + run * 0.06 * (1 - Math.abs(cw)) + 0.03 + idle * 0.012 * (1 + br), 0, 0.3) * (1 - A.sl) + A.sl * 0.36, a = Math.acos(1 - d / 0.6), amp = (0.5 + 0.55 * Math.min(1, sp / 6.6)) * run, hop = run * 0.07 * Math.abs(cw), sway = sw * 0.018 * run;
+  const d = clamp(A.dip + run * 0.06 * (1 - Math.abs(cw)) + 0.03 + idle * 0.012 * (1 + br), 0, 0.3) * (1 - A.sl) + A.sl * 0.36, a = Math.acos(1 - d / 0.6), amp = (0.5 + 0.55 * Math.min(1, sp / 6.6)) * run, hop = run * 0.07 * Math.abs(cw), sway = 0;
   const leg = (th, kn, w, k, slT, slK, aT, aK) => { th.rotation.x = ease(ease(-a - w * amp * bk, aT, A.air), slT, A.sl); kn.rotation.x = ease(ease(2 * a + run * (0.12 + 1.15 * Math.max(0, k * bk)), aK, A.air), slK, A.sl); th.rotation.z = ease(sway * 0.9, 0, A.air); };
   leg(r.legL, r.kneeL, sw, cw, -1.5, 0.25, -1, 1.5); leg(r.legR, r.kneeR, -sw, -cw, -0.75, 1.95, 0.3, 0.9);
-  const y = 0.62 - d + hop; r.pelvis.position.set(sway, y, 0); r.pelvis.rotation.set(-A.sl * 0.35, A.hy + sw * 0.13 * run, sw * 0.045 * run * (1 - A.sl));
-  const bx = clamp(A.lz * 0.032, -0.2, 0.3) + run * 0.09 - A.sl * 0.62, by = A.hy * 0.34 - sw * 0.1 * run, bz = -clamp(A.lx * 0.036, -0.28, 0.28) - sw * 0.015 * run; r.body.position.set(sway * 0.8, y, 0); r.body.rotation.set(bx, by, bz);
+  const y = 0.62 - d + hop; r.pelvis.position.set(sway, y, 0); r.pelvis.rotation.set(-A.sl * 0.35, A.hy + sw * 0.06 * run, 0);
+  const bx = clamp(A.lz * 0.032, -0.2, 0.3) + run * 0.09 - A.sl * 0.62, by = A.hy * 0.34 - sw * 0.1 * run, bz = -clamp(A.lx * 0.036, -0.28, 0.28) ; r.body.position.set(sway * 0.8, y, 0); r.body.rotation.set(bx, by, bz);
   r.torso.scale.set(1, 1 + br * 0.018, 1); r.aim.rotation.set(-p.pitch - bx + (p.rel > 0 ? 0.75 + Math.sin(now * 16) * 0.08 : 0) - p.kick * 0.12, -by, -bz * 0.7); r.aim.position.set(sw * 0.02 * run, 0.52 + Math.abs(sw) * 0.03 * run + br * 0.01, -p.kick * 0.13);
   r.head.rotation.set(-p.pitch * 0.55 - bx * 0.8 + A.dip * 0.8, -by + A.tw, -bz * 0.8); r.head.position.y = 0.68 + run * 0.03 * Math.abs(sw) - A.dip * 0.15; r.arms(); if (p.dropIn) { r.armL.rotation.set(-2.8 + Math.sin(now * 17) * 0.3, 0, -0.5); r.pelvis.rotation.z = Math.sin(now * 13) * 0.25; }
 }
@@ -470,15 +470,19 @@ const POSES = [ // hip shift, turn, body lean, head turn, head tilt, left arm, r
   [0, 0, 0, 0.1, 0, [0.2, 0, 1.05], [0.2, 0, -1.05], 0.17, 0.17], [-0.09, -0.4, 0.07, 0.5, -0.12, [0.35, 0, 0.3], [0.1, 0, -1.1], 0.24, 0], [0.04, 0.15, -0.03, -0.1, 0.16, [-1.5, 0, 0.12], [-0.1, 0, -0.15], 0.06, 0.16],
   [0, 0.1, 0.02, -0.15, 0, [0.1, 0, 0.22], [-2.35, 0, -0.75], 0.03, 0.03], [0.06, -0.15, -0.05, 0.2, -0.16, [-0.95, 0, 0.5], [-0.95, 0, -0.5], 0.12, 0.16]];
 function stand(r, n, gun, t) {
-  const [hip, turn, lean, ht, hl, L, Q, ll, lr] = POSES[n % POSES.length], br = calm ? 0 : Math.sin(t * 1.9 + n), y = 0.605; r.pelvis.position.set(hip, y, 0); r.pelvis.rotation.set(0, gun ? 0 : turn * 0.6, hip * 0.9); r.body.position.set(hip * 0.8, y, 0); r.body.rotation.set(0, gun ? 0 : -turn * 0.4, lean);
+  const [hip, turn, lean, ht, hl, L, Q, ll, lr] = POSES[n % POSES.length].map((v, i) => i ? v : v * 0.25), br = calm ? 0 : Math.sin(t * 1.9 + n), y = 0.605; r.pelvis.position.set(hip, y, 0); r.pelvis.rotation.set(0, gun ? 0 : turn * 0.6, hip * 0.9); r.body.position.set(hip * 0.8, y, 0); r.body.rotation.set(0, gun ? 0 : -turn * 0.4, lean);
   r.legL.rotation.set(-0.08, 0, ll + hip * 0.6 - hip * 0.9); r.legR.rotation.set(0.04, 0, -lr + hip * 0.6 - hip * 0.9); r.kneeL.rotation.x = 0.13; r.kneeR.rotation.x = 0.05; r.torso.scale.set(1, 1 + br * 0.012, 1); r.head.rotation.set(0, ht, hl - lean); r.head.position.y = 0.68 + br * 0.006;
   r.aim.position.set(0, 0.52 + br * 0.006, 0); r.aim.rotation.set(gun ? 0.1 : 0, 0, 0); if (gun) r.arms(); else { r.armL.rotation.set(...L); r.armR.rotation.set(...Q); } r.guns.forEach(g => g.visible = !!gun);
 }
-function groove(r, b, n, full) { // n is the dance, b runs at half a turn per beat
-  const S1 = Math.sin(b), C1 = Math.abs(Math.cos(b)), S2 = Math.sin(b * 2); let sway = S1 * 0.12, d = 0.05 + 0.07 * C1, py = S1 * 0.4, pz = S1 * 0.2, by = -S1 * 0.28, bz = -S1 * 0.12, spin = 0, L = [-1.45, 0, -0.62], Q = [-1.4, 0, 0.2];
-  if (full) { if (n === 0) { L = [-0.5 - S1 * 0.9, 0, 0.5]; Q = [-0.5 + S1 * 0.9, 0, -0.5]; } if (n === 1) { L = [-2.75 + S2 * 0.35, 0, 0.35 + S1 * 0.3]; Q = [-2.75 - S2 * 0.35, 0, -0.35 + S1 * 0.3]; d += 0.05; } if (n === 2) { const q = v => Math.round(v * 2) / 2; sway = q(S1) * 0.09; py = q(S1) * 0.5; pz = 0; by = -q(S1) * 0.6; bz = 0; d = 0.05; L = [-1.57 * (S1 > 0 ? 1 : 0.1), 0, 0.15]; Q = [-1.57 * (S1 > 0 ? 0.1 : 1), 0, -0.15]; } if (n === 3) { spin = b * 1.0; L = [0, 0, 1.5]; Q = [0, 0, -1.5]; d = 0.09; } if (n === 4) { L = [-1.1 - C1 * 0.7, 0, -0.25]; Q = [-1.1 - (1 - C1) * 0.7, 0, 0.25]; sway = S1 * 0.17; pz = S1 * 0.3; } }
-  const a = Math.acos(1 - d / 0.6); r.legL.rotation.set(-a, 0, sway * 1.3); r.legR.rotation.set(-a, 0, sway * 1.3); r.kneeL.rotation.x = r.kneeR.rotation.x = 2 * a; r.pelvis.position.set(sway, 0.62 - d, 0); r.pelvis.rotation.set(0, py, pz); r.body.position.set(sway * 0.7, 0.62 - d, 0); r.body.rotation.set(0.04, by, bz); r.head.rotation.set(C1 * 0.13, -by * 0.8, S1 * 0.16); r.head.position.y = 0.68;
-  r.aim.rotation.set(0.12, full ? 0 : -by * 0.6, 0); r.aim.position.set(0, 0.52, 0); r.armL.rotation.set(...L); r.armR.rotation.set(...Q); return spin;
+function groove(r, b, n) { // n is the dance, b runs at half a turn per beat. Hips stay still: the bounce, knees and arms do the work
+  const S1 = Math.sin(b), hit = Math.pow(Math.abs(Math.cos(b)), 1.6), side = S1 > 0 ? 1 : -1, lift = Math.pow(Math.abs(S1), 1.3); let d = 0.03 + 0.09 * hit, hop = 0, kL = 0, kR = 0, by = 0, bx = 0.05 + 0.06 * hit, hz = 0, spin = 0, L = [-0.35, 0, 0.3], Q = [-0.35, 0, -0.3];
+  if (n === 0) { L = [-0.5, 0, 0.45]; Q = [-2.5 - 0.5 * lift + 0.9 * hit, 0, -0.12]; by = 0.18; } // fist pump
+  if (n === 1) { hop = 0.13 * lift; d = 0.02 + 0.1 * hit; L = [-2.95 + 0.35 * hit, 0, 0.3]; Q = [-2.95 + 0.35 * hit, 0, -0.3]; bx = 0; } // both arms up, jumping
+  if (n === 2) { const q = Math.round(S1 * 1.5) / 1.5; d = 0.03; by = q * 0.42; bx = 0; L = [side > 0 ? -1.57 : -0.1, 0, 0.12]; Q = [side > 0 ? -0.1 : -1.57, 0, -0.12]; hz = q * 0.12; } // the robot
+  if (n === 3) { spin = b; L = [0, 0, 1.5]; Q = [0, 0, -1.5]; d = 0.05; bx = 0; } // spin cycle
+  if (n === 4) { if (side > 0) { kL = lift; Q = [-2.6 * lift - 0.3, 0, -0.35]; L = [-0.3, 0, 0.35]; } else { kR = lift; L = [-2.6 * lift - 0.3, 0, 0.35]; Q = [-0.3, 0, -0.35]; } d = 0.02 + 0.05 * hit; } // knees up, pointing at the ceiling
+  const a = Math.acos(1 - d / 0.6), y = 0.62 - d + hop; r.legL.rotation.set(-a - kL * 1.25, 0, 0.09); r.legR.rotation.set(-a - kR * 1.25, 0, -0.09); r.kneeL.rotation.x = 2 * a + kL * 1.5; r.kneeR.rotation.x = 2 * a + kR * 1.5; r.pelvis.position.set(0, y, 0); r.pelvis.rotation.set(0, 0, 0); r.body.position.set(0, y, 0); r.body.rotation.set(bx, by, 0); r.torso.scale.set(1, 1, 1); r.head.rotation.set(0.16 * hit - bx, -by * 0.7, hz); r.head.position.y = 0.68;
+  r.aim.rotation.set(0, 0, 0); r.aim.position.set(0, 0.52, 0); r.armL.rotation.set(...L); r.armR.rotation.set(...Q); return spin;
 }
 const foeM = new T3.MeshBasicMaterial({ color: '#ff2414', fog: false, depthTest: false, transparent: true }); let kcam = false;
 function draw(p, dt) {
